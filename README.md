@@ -63,7 +63,7 @@ python3 scripts/build_directory.py --geocode
 
 這次重建會把當時的香港時間寫入 `directory.json` 的 `rebuiltAt`。頁面上的「最後重建」用這個時間，不用來源巡查的 HTTP `Last-Modified`。
 
-`--geocode` 會用 Nominatim（失敗時才用 Photon）為尚未有座標的單位補座標，並遵守大約每秒一次的查詢節奏。已核對過的座標會保留。瀏覽器搜尋時先用這些預先座標；只有沒有預先座標、或名冊對不上的地名，才會由瀏覽器把地名送到 OpenStreetMap Nominatim。那個請求不會經過本網站的伺服器。定位失敗時，結果仍列出地址，並標明「未有地圖座標」。瀏覽器不能自訂 User-Agent。
+`--geocode` 會用 Nominatim（失敗時才用 Photon）為尚未有座標的單位補座標，並遵守大約每秒一次的查詢節奏。已核對過的座標會保留。瀏覽器查詢時先用這些預先座標；只有沒有預先座標、或名冊對不上的地名，才會由瀏覽器把地名送到 OpenStreetMap Nominatim。那個請求不會經過本網站的伺服器。定位失敗時，結果仍列出地址，並標明「未有地圖座標」。瀏覽器不能自訂 User-Agent。
 
 地圖圖磚來自 OpenStreetMap。
 
