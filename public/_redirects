@@ -1,0 +1,4 @@
+# Proxy to /. A 200 rewrite to /index.html is answered as 308 Location: /,
+# and a trailing-slash source that points at /index.html is dropped as a loop.
+/tools    /   200
+/tools/   /   200

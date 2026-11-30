@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { FormEvent } from "react"
+import { SiteNav } from "./components/SiteNav.tsx"
 import { MapPanel } from "./components/MapPanel.tsx"
 import type { MapPoint } from "./components/MapPanel.tsx"
 import { geocodePlace } from "./lib/geocode.ts"
@@ -29,7 +30,7 @@ function chips(): Example[] {
   return picked
 }
 
-export default function App() {
+export default function App({ onNavigate }: { onNavigate: (to: string) => void }) {
   const [mode, setMode] = useState<Mode>("assessment")
   const [override, setOverride] = useState<Living | null>(null)
   const [query, setQuery] = useState("")
@@ -144,7 +145,7 @@ export default function App() {
 
   const missingMap = (result?.hits ?? []).filter((hit) => hit.unit.lat == null || hit.unit.lng == null).length
   const mapNote = !result
-    ? "搜尋後會同時標示你輸入的地點，以及有預先座標的聯絡單位。"
+    ? "搵完會同時標示你輸入的地點，以及有預先座標的聯絡單位。"
     : geoStatus || (points.some((point) => point.kind === "user") && points.some((point) => point.kind === "unit")
       ? `橙色是你輸入的地點，綠色是聯絡單位。${missingMap ? `有 ${missingMap} 個單位未有地圖座標。` : ""}`
       : missingMap
@@ -153,13 +154,19 @@ export default function App() {
 
   const sources = relevantSources(result ? { mode, living: result.inferredLiving, query, district } : null)
 
+  useEffect(() => {
+    document.title = "搵服務｜搵資源"
+  }, [])
+
   return (
     <div className="page">
       <header className="mast">
         <div className="wrap mast-inner">
-          <p className="mark">非官方查詢工具 · 不是政府網站</p>
+          <p className="mark">搵資源 · 非官方查詢工具 · 不是政府網站</p>
           <h1>搵服務</h1>
-          <p className="lede">Find Service。輸入屋苑、樓宇、醫院或院舍，查找資助安老服務該聯絡的單位。</p>
+          <p className="lede">輸入屋苑、樓宇、醫院或院舍，查找資助安老服務該聯絡的單位。</p>
+          <SiteNav current="service" onNavigate={onNavigate} />
+          <p className="section-note">搵輔助工具是搵資源的另一頁，用來比較輪椅、助行架、沐浴椅、移位機同復康床點借。</p>
         </div>
       </header>
 
@@ -181,7 +188,7 @@ export default function App() {
 
           <p className="step-note">
             {mode === "assessment"
-              ? "屋苑或樓宇會當居家，醫院會當醫務社工，院舍會當綜合家庭服務中心。如果分錯，搜尋後可以改。"
+              ? "屋苑或樓宇會當居家，醫院會當醫務社工，院舍會當綜合家庭服務中心。如果分錯，搵完可以改。"
               : "家居支援服務一般服務居於社區的長者。系統按地名及地區，對上家居照顧及支援服務隊。"}
           </p>
 
@@ -413,7 +420,7 @@ export default function App() {
       </div>
 
       <footer className="wrap foot">
-        <p>搵服務（Find Service）是非官方查詢工具，不是政府網站。請勿把它當成社會福利署、醫院管理局或其他機構的官方服務。</p>
+        <p>搵資源是非官方查詢工具，不是政府網站。這一頁是搵服務，請勿把它當成社會福利署、醫院管理局或其他機構的官方服務。</p>
       </footer>
     </div>
   )
