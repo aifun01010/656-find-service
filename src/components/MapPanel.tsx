@@ -108,7 +108,7 @@ export function MapPanel({ points, note }: MapPanelProps) {
         <span><i className="swatch unit" />聯絡單位</span>
       </div>
       <ul className="pin-list">
-        {points.length === 0 ? <li>未有標記。搜尋後會顯示地點與單位。</li> : points.map((point) => (
+        {points.length === 0 ? <li>未有標記。搵完會顯示地點與單位。</li> : points.map((point) => (
           <li key={point.id}>
             <strong>{point.kind === "user" ? "地點" : "單位"} · {point.title}</strong>
             <span>{point.detail}</span>
