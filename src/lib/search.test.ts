@@ -27,6 +27,22 @@ describe("directory integrity", () => {
     }
   })
 
+  it("includes Grand Victoria in the Sham Shui Po neighbourhood centre service area", () => {
+    const unit = directory.units.find((item) => item.name === "郭興坤長者鄰舍中心")
+    expect(unit?.type).toBe("nec")
+    expect(unit?.operator).toBe("博愛醫院")
+    expect(unit?.district).toBe("ssp")
+    expect(unit?.address).toBe("九龍深水埗海麗邨海麗商場地下22號")
+    expect(unit?.phone).toBe("3514 6402")
+    expect(unit?.serviceArea).toContain("維港匯")
+    expect(unit?.searchText).toContain("Grand Victoria")
+    expect(unit?.keywords).toContain("維港匯")
+    const result = searchDirectory({ mode: "assessment", living: "home", query: "維港匯", district: "ssp" })
+    expect(result.hits.some((hit) => hit.unit.name === "郭興坤長者鄰舍中心")).toBe(true)
+    const english = searchDirectory({ mode: "assessment", living: "home", query: "Grand Victoria", district: "ssp" })
+    expect(english.hits.some((hit) => hit.unit.name === "郭興坤長者鄰舍中心")).toBe(true)
+  })
+
   it("uses the SWD spelling 采頤 for Rhythm Garden", () => {
     const unit = directory.units.find((item) => item.address.includes("采頤花園十二座"))
     expect(unit?.name).toBe("路德會采頤長者中心")

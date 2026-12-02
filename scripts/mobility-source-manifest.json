@@ -1,0 +1,195 @@
+{
+  "about": "搵輔助工具官方網址的標頭基準。只收 src/data/mobility.json sources[]，不收 uLifestyle 參考攻略。",
+  "entries": [
+    {
+      "id": "rc",
+      "org": "香港紅十字會",
+      "title": "香港紅十字會輔助行動器材租借服務",
+      "url": "https://www.redcross.org.hk/tc/community_healthcare/mobility_equip/intro_me.html",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "Cloudflare challenge；未收錄挑戰頁大小"
+    },
+    {
+      "id": "rc-door",
+      "org": "香港紅十字會",
+      "title": "香港紅十字會器材到戶服務",
+      "url": "https://www.redcross.org.hk/tc/community_healthcare/mobility_equip/door_to_door.html",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "Cloudflare challenge；未收錄挑戰頁大小"
+    },
+    {
+      "id": "rc-loc",
+      "org": "香港紅十字會",
+      "title": "香港紅十字會交收中心地址",
+      "url": "https://www.redcross.org.hk/tc/community_healthcare/mobility_equip/location.html",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "Cloudflare challenge；未收錄挑戰頁大小"
+    },
+    {
+      "id": "ahome",
+      "org": "賽馬會 a 家",
+      "title": "賽馬會 a 家租賃申請資格",
+      "url": "https://ageathome.hk/rental-target-users-service-inquiry/",
+      "lastModified": "Wed, 02 Dec 2026 11:04:06 GMT",
+      "etag": null,
+      "contentLength": null,
+      "note": null
+    },
+    {
+      "id": "ahome-fee",
+      "org": "賽馬會 a 家",
+      "title": "賽馬會 a 家器材月租價目表（檔名 2026-10-21）",
+      "url": "https://ageathome.hk/wp-content/uploads/2024/09/20261021_%E5%99%A8%E6%9D%90%E6%9C%88%E7%A7%9F%E5%83%B9%E7%9B%AE%E8%A1%A8.pdf",
+      "lastModified": "Thu, 22 Oct 2026 02:47:59 GMT",
+      "etag": null,
+      "contentLength": 5708397,
+      "note": null
+    },
+    {
+      "id": "hkwas",
+      "org": "香港輪椅輔助隊",
+      "title": "香港輪椅輔助隊租借服務",
+      "url": "https://www.hkwheelchair.org.hk/services?pid=33",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "hkwas-door",
+      "org": "香港輪椅輔助隊",
+      "title": "香港輪椅輔助隊上門輪椅租借先導計劃",
+      "url": "https://www.hkwheelchair.org.hk/services?pid=91",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "sahk",
+      "org": "香港耀能協會",
+      "title": "香港耀能協會賽馬會復康座椅服務中心",
+      "url": "https://seating.sahk1963.org.hk/b5_service.php?id=8",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "sahk-fee",
+      "org": "香港耀能協會",
+      "title": "耀能復康座椅租金收費表（註明更新至 2025 年 10 月）",
+      "url": "https://seating.sahk1963.org.hk/uploads/form/_%E6%96%B0_4_RS_%E7%A7%9F%E9%87%91%E6%94%B6%E8%B2%BB%E8%A1%A8_2026.01_c.pdf",
+      "lastModified": "Thu, 08 Jan 2026 07:52:34 GMT",
+      "etag": "\"85707-647dbb10b9480\"",
+      "contentLength": 546567,
+      "note": null
+    },
+    {
+      "id": "phab",
+      "org": "香港傷健協會",
+      "title": "香港傷健協會輪椅借用服務申請表",
+      "url": "https://hkphab.org.hk/wp-content/uploads/2021/05/wheelchair_app_t.pdf",
+      "lastModified": "Wed, 21 Jul 2021 02:17:06 GMT",
+      "etag": "\"ad4f6-5c798c44eac80\"",
+      "contentLength": 709878,
+      "note": null
+    },
+    {
+      "id": "caritas",
+      "org": "明愛賽馬會照顧者資源及支援中心",
+      "title": "明愛賽馬會照顧者資源及支援中心",
+      "url": "https://sws.caritas.org.hk/carer/",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "HEAD _ssl.c:983: The handshake operation timed out；GET _ssl.c:983: The handshake operation timed out"
+    },
+    {
+      "id": "emv",
+      "org": "工程及醫療義務工作協會",
+      "title": "工程及醫療義務工作協會電動輪椅一站通",
+      "url": "https://www.emv.org.hk/service/detail/11/",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "HEAD [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)；GET [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)"
+    },
+    {
+      "id": "rehabright",
+      "org": "香港復康諮詢協會",
+      "title": "香港復康諮詢協會復康器材借用申請",
+      "url": "https://www.hkrehabright.org/en/%E5%89%AF%E6%9C%AC-%E5%BE%A9%E5%BA%B7%E5%99%A8%E6%9D%90%E7%A7%9F%E5%80%9F%E7%94%B3%E8%AB%8B",
+      "lastModified": null,
+      "etag": "W/\"e6261cccf501fb758e7aff7316ca2915\"",
+      "contentLength": null,
+      "note": null
+    },
+    {
+      "id": "rehabright-fee",
+      "org": "香港復康諮詢協會",
+      "title": "香港復康諮詢協會租借價目表",
+      "url": "https://www.hkrehabright.org/_files/ugd/fb7b96_9dd068738e1349a0b96adffb401fb891.pdf",
+      "lastModified": "Thu, 03 Oct 2024 05:56:30 GMT",
+      "etag": "\"9ff6392083f64d880b571d194a00e853\"",
+      "contentLength": 249801,
+      "note": null
+    },
+    {
+      "id": "limb",
+      "org": "路向四肢傷殘人士協會",
+      "title": "路向四肢傷殘人士協會復康器材借用",
+      "url": "https://4limb.org/%E7%B0%A1%E4%BB%8B/%E6%9C%8D%E5%8B%99/rehabilitationresources/",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "kit",
+      "org": "東區醫院社區資源錦囊",
+      "title": "東區醫院社區資源錦囊：輪椅借用（網頁）",
+      "url": "https://www.healthyhkec.org/resources/tips/wheelchair/",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "kit-pdf",
+      "org": "東區醫院社區資源錦囊",
+      "title": "東區醫院社區資源錦囊：輪椅借用（2026年9月 PDF）",
+      "url": "https://www.healthyhkec.org/resources/tips/wheelchair/wheelchair.pdf",
+      "lastModified": "Mon, 05 Oct 2026 01:14:55 GMT",
+      "etag": "\"44078-65d0d9c1761c0\"",
+      "contentLength": 278648,
+      "note": null
+    },
+    {
+      "id": "kit-eq",
+      "org": "東區醫院社區資源錦囊",
+      "title": "東區醫院社區資源錦囊：復康器材借用（網頁）",
+      "url": "https://www.healthyhkec.org/resources/tips/equipment/",
+      "lastModified": null,
+      "etag": null,
+      "contentLength": null,
+      "note": "沒有可用標頭"
+    },
+    {
+      "id": "kit-eq-pdf",
+      "org": "東區醫院社區資源錦囊",
+      "title": "東區醫院社區資源錦囊：復康器材借用（2026年9月 PDF）",
+      "url": "https://www.healthyhkec.org/resources/tips/equipment/equipment.pdf",
+      "lastModified": "Mon, 05 Oct 2026 01:15:45 GMT",
+      "etag": "\"66b93-65d0d9f125240\"",
+      "contentLength": 420755,
+      "note": null
+    }
+  ]
+}

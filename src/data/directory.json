@@ -1,7 +1,7 @@
 {
   "title": "搵服務",
   "generatedFrom": "社會福利署公開名冊",
-  "rebuiltAt": "2026-11-26T00:57:52+08:00",
+  "rebuiltAt": "2026-12-02T20:55:35+08:00",
   "disclaimer": "本網站是非官方查詢工具，不是社會福利署、醫院管理局或任何資助機構的官方網站。資料整理自社署公開名單，只供查詢參考，不是福利申請的決定，亦不是法律意見。街號單雙數等服務範圍細節，請向單位或對照來源文件確認。",
   "districts": [
     {
@@ -3977,8 +3977,8 @@
       "address": "九龍深水埗海麗邨海麗商場地下22號",
       "phone": "3514 6402",
       "hours": "",
-      "serviceArea": "海麗邨、昇悅居、泓景臺、宇晴軒、碧海藍天、星匯居、曼克頓山、 一號‧西九龍、長荔街、長順街、長義街、長茂街、寶輪街、月輪街、通州西街 、海盈邨、凱樂苑",
-      "searchText": "Hoi Lai Estate, Liberte, Banyan Garden, The Pacifica, Aqua Marine, The Sparkle, Manhattan Hill, One Kowloon West, Cheung Lai Street, Cheung Shun Street, Cheung Yee Street, Cheung Mou Street, Po Lun Street, Yuet Lun Street, Tung Chau West Street, Hoi Ying Estate, Hoi Lok Court",
+      "serviceArea": "海麗邨、昇悅居、泓景臺、宇晴軒、碧海藍天、星匯居、曼克頓山、 一號‧西九龍、長荔街、長順街、長義街、長茂街、寶輪街、月輪街、通州西街 、海盈邨、凱樂苑、維港匯",
+      "searchText": "Hoi Lai Estate, Liberte, Banyan Garden, The Pacifica, Aqua Marine, The Sparkle, Manhattan Hill, One Kowloon West, Cheung Lai Street, Cheung Shun Street, Cheung Yee Street, Cheung Mou Street, Po Lun Street, Yuet Lun Street, Tung Chau West Street, Hoi Ying Estate, Hoi Lok Court, Grand Victoria",
       "keywords": [
         "曼克頓山",
         "碧海藍天",
@@ -3992,6 +3992,7 @@
         "泓景臺",
         "海盈邨",
         "海麗邨",
+        "維港匯",
         "長義街",
         "長茂街",
         "長荔街",
