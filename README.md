@@ -83,7 +83,11 @@ python3 scripts/check_sources.py --write-manifest
 python3 scripts/build_directory.py --geocode
 ```
 
-現時的輕量巡查是每個平日黃昏約 21:00（香港時間），在這個儲存庫以外運行。做法與 `scripts/check_sources.py` 相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。有變動時只通知負責人，不會自動重建名冊，也不會自動更改 Live。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
+現時每個平日黃昏約 21:00（香港時間）的輕量巡查，只跑社署名冊的 `scripts/check_sources.py`，在這個儲存庫以外運行。做法與上面相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
+
+搵輔助工具的 `scripts/check_mobility_sources.py` 尚未加入這條 21:00 排程。它只核對 `src/data/mobility.json` 的 `sources[]`，基準寫在 `scripts/mobility-source-manifest.json`，不會改寫 `scripts/source-manifest.json`。讀標頭的做法與社署巡查相同：HTTP HEAD，失敗才改為只讀標頭的 GET，User-Agent 是 `find-service/0.1`。uLifestyle 參考攻略不在這份清單。
+
+兩份檢查有變動時都只通知負責人，不會自動重建名冊，也不會自動更改 Live。`scripts/check_mobility_sources.py` 有變動時，提示考慮更新 `src/data/mobility.json`，不會自己改那份目錄。算有變動的情況：官方網址有增刪、收費或清單 PDF 換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭的 HTML，也不算有變動。
 
 ## 限制
 
