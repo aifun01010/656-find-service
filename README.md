@@ -2,6 +2,8 @@
 
 輸入屋苑、樓宇、醫院或院舍，查找資助安老服務該聯絡的單位。屋苑和樓宇會當居家，醫院會當醫務社工，院舍會當綜合家庭服務中心。這是非官方查詢工具，不是社會福利署、醫院管理局或任何資助機構的官方網站。
 
+網站總稱是搵資源，有三頁：搵服務（`/`）、搵輔助工具（`/tools`）和搵牙科服務（`/dental`）。
+
 Live 網站在 <https://find-service-wod.pages.dev>。`find-service.pages.dev` 已被佔用，所以 Live 使用 `find-service-wod.pages.dev`。建置輸出仍是網站根路徑 `/`，不用另設 Vite `base`。
 
 ## 點樣用
@@ -83,17 +85,31 @@ python3 scripts/check_sources.py --write-manifest
 python3 scripts/build_directory.py --geocode
 ```
 
-現時每個平日黃昏約 21:00（香港時間）的輕量巡查，只跑社署名冊的 `scripts/check_sources.py`，在這個儲存庫以外運行。做法與上面相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
+現時每個平日黃昏約 21:00（香港時間）的輕量巡查，會跑社署名冊的 `scripts/check_sources.py`，以及官方搵輔助工具來源的 `scripts/check_mobility_sources.py`，在這個儲存庫以外運行。週末不包括。社署那一項的做法與上面相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
 
-搵輔助工具的 `scripts/check_mobility_sources.py` 尚未加入這條 21:00 排程。它只核對 `src/data/mobility.json` 的 `sources[]`，基準寫在 `scripts/mobility-source-manifest.json`，不會改寫 `scripts/source-manifest.json`。讀標頭的做法與社署巡查相同：HTTP HEAD，失敗才改為只讀標頭的 GET，User-Agent 是 `find-service/0.1`。uLifestyle 參考攻略不在這份清單。
+`scripts/check_mobility_sources.py` 只核對 `src/data/mobility.json` 的 `sources[]`，基準寫在 `scripts/mobility-source-manifest.json`，不會改寫 `scripts/source-manifest.json`。讀標頭的做法與社署巡查相同：HTTP HEAD，失敗才改為只讀標頭的 GET，User-Agent 是 `find-service/0.1`。uLifestyle 參考攻略不在這份清單。
 
 兩份檢查有變動時都只通知負責人，不會自動重建名冊，也不會自動更改 Live。`scripts/check_mobility_sources.py` 有變動時，提示考慮更新 `src/data/mobility.json`，不會自己改那份目錄。算有變動的情況：官方網址有增刪、收費或清單 PDF 換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭的 HTML，也不算有變動。
+
+## 搵輔助工具
+
+路徑是 `/tools`。這一頁的資料在 `src/data/mobility.json`，與 `directory.json` 分開，不併入安老服務名冊。
+
+答完六條短問題後，可以比較手推輪椅、電動輪椅、高背輪椅、助行架、沐浴椅、移位機和復康床的借用選擇，最多剔選三項。頁面列出官方來源連結。複製出來的 WhatsApp 文字只用書面中文。
 
 ## 搵牙科服務
 
 路徑是 `/dental`。這一頁的資料在 `src/data/dental.json` 和 `src/data/dental-clinics.json`，與 `directory.json`、`mobility.json` 分開，也不併入安老服務的查找或地圖。
 
 收費、資格、配額及共付額只寫官方或主辦機構頁面有載的內容，並在資料裡記下核對日期。地圖上的診所分三類：衞生署社區牙科支援計劃服務點、衞生署牙科街症診所，以及九龍樂善堂在大角咀開辦的賽馬會健腔護齒計劃（只有一間，不是全港網絡）。座標預先用 Nominatim 查核，失敗才用 Photon。
+
+答完年齡、現有資助或減免，以及治療類別後，最多可剔選三項計劃並排比較。
+
+地圖不再另設「地圖上顯示哪些診所」。地圖上的診所類別跟隨已剔選作比較的計劃；一項都未剔選時，上述三類診所都會留在地圖上。長者醫療券和綜援牙科治療費用津貼在本頁沒有官方診所名單，不會另造標記。
+
+查找地點之後，最近的診所（最多 8 間）由近至遠編成 1 至 n，地圖標記、結果卡片和標記列表用同一組號碼。橙色地點標記是「你」，沒有名單編號。
+
+WhatsApp 文字可以剔選要包含的診所，號碼與地圖及名單相同，預設包含目前名單上的全部診所。「附上診所地址」和「不附上診所地址」只作用於已剔選的診所。若比較時已剔選賽馬會健腔護齒計劃，而大角咀那一間不在最近 8 間之內，它仍可出現在 WhatsApp 的診所選擇，但沒有地圖編號。
 
 ## 限制
 
