@@ -2,3 +2,5 @@
 # and a trailing-slash source that points at /index.html is dropped as a loop.
 /tools    /   200
 /tools/   /   200
+/dental   /   200
+/dental/  /   200
