@@ -7,28 +7,87 @@ import { geocodePlace } from "../lib/geocode.ts"
 import {
   AGE_OPTIONS,
   CLINIC_TYPE_LABEL,
-  CLINIC_TYPES,
   SUBSIDY_OPTIONS,
   TREATMENT_OPTIONS,
   buildWhatsApp,
+  clinicTypesFromSelection,
   clinicsMatchingText,
   dentalClinics,
   dentalMeta,
+  dentalPlaceMapNote,
   districtLabel,
   filterProgrammes,
   formatKm,
+  mapClinicTypeLine,
+  nearbyClinicIntro,
   nearestClinics,
+  numberClinics,
   resolveDistrict,
   suggestDentalPlaces,
+  syncCheckedClinicIds,
   toggleSelection,
   visibleSelection,
+  whatsAppClinicOptions,
 } from "../lib/dental.ts"
-import type { AgeBand, ClinicType, DentalProgramme, SubsidyId, TreatmentId } from "../lib/dental.ts"
+import type { AgeBand, DentalProgramme, SubsidyId, TreatmentId } from "../lib/dental.ts"
 
 function telHref(phone: string): string {
   const digits = phone.replace(/\D/g, "")
   const first = digits.slice(0, 8)
   return first.length === 8 ? `tel:+852${first}` : ""
+}
+
+function buildDentalView(input: {
+  selectedKey: string
+  hitKey: string
+  originLat: number | null
+  originLng: number | null
+  originLabel: string
+  matchedDistrictId: string
+  query: string
+}) {
+  const selectedIds = input.selectedKey.length === 0 ? [] : input.selectedKey.split(",")
+  const types = clinicTypesFromSelection(selectedIds).types
+  const hits = input.hitKey.length === 0 ? [] : input.hitKey.split("\0")
+  const here = input.originLat != null && input.originLng != null
+    ? { lat: input.originLat, lng: input.originLng, label: input.originLabel }
+    : null
+  const listed = here
+    ? nearestClinics(here, dentalClinics, { limit: 8, types })
+    : dentalClinics
+      .filter((clinic) => hits.includes(clinic.id) && types.includes(clinic.type) && clinic.lat != null && clinic.lng != null)
+      .map((clinic) => ({ clinic, km: null as number | null }))
+  const numbered = numberClinics(listed)
+  const pinnedIds = new Set(numbered.map((row) => row.clinic.id))
+  const addressOnly = dentalClinics.filter((clinic) => {
+    if (!types.includes(clinic.type) || clinic.lat != null || pinnedIds.has(clinic.id)) return false
+    if (hits.includes(clinic.id)) return true
+    return input.matchedDistrictId !== "" && clinic.district === input.matchedDistrictId
+  })
+  const points: DentalPoint[] = []
+  if (here) {
+    points.push({
+      id: "origin",
+      kind: "user",
+      lat: here.lat,
+      lng: here.lng,
+      title: input.query.trim() || "你輸入的地點",
+      detail: here.label,
+    })
+  }
+  for (const row of numbered) {
+    if (row.clinic.lat == null || row.clinic.lng == null) continue
+    points.push({
+      id: row.clinic.id,
+      kind: row.clinic.type,
+      number: row.number,
+      lat: row.clinic.lat,
+      lng: row.clinic.lng,
+      title: row.clinic.name,
+      detail: row.km == null ? row.clinic.address : `${row.clinic.address}（${formatKm(row.km)}）`,
+    })
+  }
+  return { numbered, addressOnly, points }
 }
 
 export default function DentalPage({ onNavigate }: { onNavigate: (to: string) => void }) {
@@ -37,6 +96,8 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
   const [treatment, setTreatment] = useState<TreatmentId | "">("")
   const [picked, setPicked] = useState<string[]>([])
   const [includeAddresses, setIncludeAddresses] = useState(false)
+  const [checkedClinicIds, setCheckedClinicIds] = useState<string[]>([])
+  const [knownOptionKey, setKnownOptionKey] = useState("")
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState("")
   const [query, setQuery] = useState("")
@@ -47,7 +108,6 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
   const [origin, setOrigin] = useState<{ lat: number, lng: number, label: string } | null>(null)
   const [matchedDistrictId, setMatchedDistrictId] = useState("")
   const [textHits, setTextHits] = useState<string[]>([])
-  const [visibleTypes, setVisibleTypes] = useState<ClinicType[]>([...CLINIC_TYPES])
   const wasReady = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const requestId = useRef(0)
@@ -59,62 +119,53 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
   const selectedRows = selected
     .map((id) => matches.find((item) => item.id === id))
     .filter((item): item is DentalProgramme => Boolean(item))
-  const message = needs && selectedRows.length > 0
-    ? buildWhatsApp({ needs, programmes: selectedRows, includeAddresses, origin })
-    : ""
   const suggestions = useMemo(() => (query.trim().length >= 1 ? suggestDentalPlaces(query) : []), [query])
   const answered = [age, subsidy, treatment].filter(Boolean).length
-
-  const nearest = useMemo(() => {
-    if (!origin) return []
-    return nearestClinics(origin, dentalClinics, { limit: 8, types: visibleTypes })
-  }, [origin, visibleTypes])
-
-  const listed = useMemo(() => {
-    if (origin) return nearest
-    return dentalClinics
-      .filter((clinic) => textHits.includes(clinic.id) && visibleTypes.includes(clinic.type) && clinic.lat != null && clinic.lng != null)
-      .map((clinic) => ({ clinic, km: null }))
-  }, [nearest, origin, textHits, visibleTypes])
-
-  const addressOnly = useMemo(() => {
-    const pinned = new Set(listed.map((row) => row.clinic.id))
-    return dentalClinics.filter((clinic) => {
-      if (!visibleTypes.includes(clinic.type) || clinic.lat != null || pinned.has(clinic.id)) return false
-      if (textHits.includes(clinic.id)) return true
-      return matchedDistrictId !== "" && clinic.district === matchedDistrictId
+  const programmeNames = selectedRows.map((item) => item.name)
+  const mapSelection = clinicTypesFromSelection(selected)
+  const typeLine = mapClinicTypeLine(selected, programmeNames)
+  const { numbered, addressOnly, points } = useMemo(() => {
+    const matchIds = age !== "" && subsidy !== "" && treatment !== ""
+      ? filterProgrammes({ age, subsidy, treatment }).map((item) => item.id)
+      : []
+    return buildDentalView({
+      selectedKey: visibleSelection(picked, matchIds).join(","),
+      hitKey: textHits.join("\0"),
+      originLat: origin?.lat ?? null,
+      originLng: origin?.lng ?? null,
+      originLabel: origin?.label ?? "",
+      matchedDistrictId,
+      query,
     })
-  }, [listed, matchedDistrictId, textHits, visibleTypes])
+  }, [age, subsidy, treatment, picked, textHits, origin, matchedDistrictId, query])
+  const waOptions = whatsAppClinicOptions({
+    programmeIds: selected,
+    listed: numbered,
+    origin,
+  })
+  const optionIds = waOptions.map((row) => row.clinic.id)
+  const optionKey = optionIds.join("\0")
+  const knownIds = knownOptionKey === "" ? [] : knownOptionKey.split("\0")
+  const activeChecked = optionKey === knownOptionKey
+    ? checkedClinicIds.filter((id) => optionIds.includes(id))
+    : syncCheckedClinicIds(checkedClinicIds, optionIds, knownIds)
+  if (optionKey !== knownOptionKey) {
+    setKnownOptionKey(optionKey)
+    setCheckedClinicIds(activeChecked)
+  }
+  const copyClinics = waOptions.filter((row) => activeChecked.includes(row.clinic.id))
+  const message = needs && selectedRows.length > 0
+    ? buildWhatsApp({ needs, programmes: selectedRows, includeAddresses, origin, copyClinics })
+    : ""
 
-  const points = useMemo<DentalPoint[]>(() => {
-    const next: DentalPoint[] = []
-    if (origin) {
-      next.push({
-        id: "origin",
-        kind: "user",
-        lat: origin.lat,
-        lng: origin.lng,
-        title: query.trim() || "你輸入的地點",
-        detail: origin.label,
-      })
-    }
-    for (const row of listed) {
-      if (row.clinic.lat == null || row.clinic.lng == null) continue
-      next.push({
-        id: row.clinic.id,
-        kind: row.clinic.type,
-        lat: row.clinic.lat,
-        lng: row.clinic.lng,
-        title: row.clinic.name,
-        detail: row.km == null ? row.clinic.address : `${row.clinic.address}（${formatKm(row.km)}）`,
-      })
-    }
-    return next
-  }, [listed, origin, query])
-
-  const mapNote = !origin
-    ? geoStatus || "輸入地區、屋苑或地址後，地圖會標示該地點，以及有預先座標的附近診所。"
-    : geoStatus || `橙色是你輸入的地點。其餘顏色代表三類診所。現時顯示最近的 ${listed.length} 間。${addressOnly.length ? `另有 ${addressOnly.length} 間未有地圖座標。` : ""}`
+  const mapNote = dentalPlaceMapNote({
+    hasOrigin: origin != null,
+    listedCount: numbered.length,
+    unpinnedCount: addressOnly.length,
+    status: geoStatus,
+    selectedIds: selected,
+    programmeNames,
+  })
 
   useEffect(() => {
     document.title = "搵牙科服務｜搵資源"
@@ -133,6 +184,15 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
   function onToggle(id: string) {
     const next = toggleSelection(selected, id)
     setPicked(next.selected)
+    setCopied(false)
+    setCopyError("")
+  }
+
+  function toggleClinic(id: string) {
+    const base = optionKey === knownOptionKey
+      ? checkedClinicIds.filter((item) => optionIds.includes(item))
+      : activeChecked
+    setCheckedClinicIds(base.includes(id) ? base.filter((item) => item !== id) : [...base, id])
     setCopied(false)
     setCopyError("")
   }
@@ -212,16 +272,6 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
     event.preventDefault()
     setShowSuggestions(false)
     void findClinics(query)
-  }
-
-  function toggleType(type: ClinicType) {
-    setVisibleTypes((current) => {
-      if (current.includes(type)) {
-        const next = current.filter((item) => item !== type)
-        return next.length === 0 ? current : next
-      }
-      return [...current, type]
-    })
   }
 
   return (
@@ -369,17 +419,7 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
               </ul>
             ) : null}
           </div>
-          <fieldset className="step">
-            <legend>地圖上顯示哪些診所</legend>
-            <div className="choices tool-choices cols-3">
-              {CLINIC_TYPES.map((type) => (
-                <label key={type} className={visibleTypes.includes(type) ? "choice on" : "choice"}>
-                  <input type="checkbox" checked={visibleTypes.includes(type)} onChange={() => toggleType(type)} />
-                  <strong>{CLINIC_TYPE_LABEL[type]}</strong>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <p className="step-note" role="status">{typeLine}</p>
           {placeError ? <p className="form-error" role="alert">{placeError}</p> : null}
           <div className="actions">
             <button type="submit" className="search">查找附近診所</button>
@@ -388,19 +428,19 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
 
         <div className="layout">
           <section className="results" aria-live="polite">
-            {listed.length === 0 && addressOnly.length === 0 ? (
+            {numbered.length === 0 && addressOnly.length === 0 ? (
               <div className="intro">
                 <h2>附近診所</h2>
-                <p>三類診所用不同顏色。社區牙科支援計劃是參與計劃的非政府組織診所。牙科街症只處理緊急止痛或脫牙。賽馬會健腔護齒計劃只有大角咀一間。</p>
+                <p>{nearbyClinicIntro(selected, programmeNames)}</p>
               </div>
             ) : (
               <ol className="cards">
-                {listed.map((row) => {
+                {numbered.map((row) => {
                   const phoneLink = telHref(row.clinic.phone)
                   return (
                     <li key={row.clinic.id} className={`card type-${row.clinic.type}`}>
                       <p className="kicker">{CLINIC_TYPE_LABEL[row.clinic.type]} · {districtLabel(row.clinic.district)}{row.km != null ? ` · ${formatKm(row.km)}` : ""}</p>
-                      <h3>{row.clinic.name}</h3>
+                      <h3><span className="clinic-index">{row.number}</span>{row.clinic.name}</h3>
                       {row.clinic.org ? <p className="operator">{row.clinic.org}</p> : null}
                       <dl>
                         <div><dt>地址</dt><dd>{row.clinic.address}</dd></div>
@@ -427,7 +467,7 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
             )}
           </section>
           <div className="map-column">
-            <DentalMap points={points} note={mapNote} />
+            <DentalMap points={points} note={mapNote} shownTypes={mapSelection.types} />
             <p className="privacy">
               診所使用預先查核的座標。只有你輸入的地名不在地區座標內時，瀏覽器才把該地名送到 OpenStreetMap Nominatim，不會送到本網站的伺服器。定位失敗就只顯示對上的地址。
             </p>
@@ -448,7 +488,36 @@ export default function DentalPage({ onNavigate }: { onNavigate: (to: string) =>
                   <strong>附上診所地址</strong>
                 </label>
               </div>
-              <p className="step-note">附上時只加入已找到的附近診所。賽馬會健腔護齒計劃全港只有大角咀一間，若已剔選，會一併寫上該診所地址。未輸入地點時，社區牙科支援計劃及牙科街症不會有地址。</p>
+              <p className="step-note">選擇「附上診所地址」時，只寫入下面已剔選的診所。未輸入地點時，社區牙科支援計劃及牙科街症不會有地址。賽馬會健腔護齒計劃若已剔選該計劃，可以決定是否寫上大角咀那一間。</p>
+            </fieldset>
+            <fieldset className="step">
+              <legend>WhatsApp 文字包含哪些診所</legend>
+              {waOptions.length === 0 ? (
+                <p className="step-note">未有可附的診所。</p>
+              ) : (
+                <>
+                  <p className="step-note">號碼與地圖及名單相同。預設全部包含。取消後就不會寫入該診所的名稱或地址。</p>
+                  <div className="choices clinic-picks">
+                    {waOptions.map((row) => {
+                      const on = activeChecked.includes(row.clinic.id)
+                      return (
+                        <label key={row.clinic.id} className={on ? "choice on" : "choice"}>
+                          <input type="checkbox" checked={on} onChange={() => toggleClinic(row.clinic.id)} />
+                          <strong>
+                            {row.number != null ? `${row.number}. ` : ""}
+                            {CLINIC_TYPE_LABEL[row.clinic.type]}｜{row.clinic.name}
+                          </strong>
+                          <small>
+                            {row.clinic.address}
+                            {row.km != null ? ` · ${formatKm(row.km)}` : ""}
+                            {row.number == null ? " · 全港只有這一間" : ""}
+                          </small>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
             </fieldset>
             <label className="field" htmlFor="dental-wa-text">
               <span className="plain-label">WhatsApp 文字</span>

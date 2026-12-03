@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import L from "leaflet"
+import { CLINIC_TYPE_LABEL, clinicPinLabel, spreadCloseCoordinates } from "../lib/dental.ts"
 import type { ClinicType } from "../lib/dental.ts"
 
 export type DentalPoint = {
@@ -9,30 +10,7 @@ export type DentalPoint = {
   title: string
   detail: string
   kind: "user" | ClinicType
-}
-
-const KIND_LABEL: Record<DentalPoint["kind"], string> = {
-  user: "你",
-  cdsp: "社",
-  street: "街",
-  jockey: "樂",
-}
-
-function spreadOverlaps(points: DentalPoint[]): DentalPoint[] {
-  const placed: DentalPoint[] = []
-  for (const point of points) {
-    let lat = point.lat
-    let lng = point.lng
-    let step = 0
-    while (placed.some((other) => Math.abs(other.lat - lat) < 0.00018 && Math.abs(other.lng - lng) < 0.00018)) {
-      step += 1
-      const angle = step * 1.2
-      lat = point.lat + Math.cos(angle) * 0.00028 * step
-      lng = point.lng + Math.sin(angle) * 0.00028 * step
-    }
-    placed.push({ ...point, lat, lng })
-  }
-  return placed
+  number?: number
 }
 
 function escapeHtml(value: string): string {
@@ -42,7 +20,11 @@ function escapeHtml(value: string): string {
   })
 }
 
-export function DentalMap({ points, note }: { points: DentalPoint[], note: string }) {
+export function DentalMap({ points, note, shownTypes }: {
+  points: DentalPoint[]
+  note: string
+  shownTypes: readonly ClinicType[]
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const layerRef = useRef<L.LayerGroup | null>(null)
@@ -72,17 +54,19 @@ export function DentalMap({ points, note }: { points: DentalPoint[], note: strin
     const layer = layerRef.current
     if (!map || !layer) return
     layer.clearLayers()
-    const visible = spreadOverlaps(points)
+    const visible = spreadCloseCoordinates(points)
     for (const point of visible) {
+      const label = clinicPinLabel(point)
+      const title = point.kind === "user" || point.number == null ? point.title : `${point.number}. ${point.title}`
       const icon = L.divIcon({
         className: "pin",
-        html: `<span class="pin-dot ${point.kind}">${KIND_LABEL[point.kind]}</span>`,
+        html: `<span class="pin-dot ${point.kind}">${escapeHtml(label)}</span>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
         popupAnchor: [0, -16],
       })
-      L.marker([point.lat, point.lng], { icon, title: point.title })
-        .bindPopup(`<strong>${escapeHtml(point.title)}</strong><br/>${escapeHtml(point.detail)}`)
+      L.marker([point.lat, point.lng], { icon, title })
+        .bindPopup(`<strong>${escapeHtml(title)}</strong><br/>${escapeHtml(point.detail)}`)
         .addTo(layer)
     }
     if (visible.length === 1) {
@@ -105,14 +89,18 @@ export function DentalMap({ points, note }: { points: DentalPoint[], note: strin
       <div ref={containerRef} className="map-canvas" />
       <div className="legend dental-legend">
         <span><i className="swatch user" />你輸入的地點</span>
-        <span><i className="swatch cdsp" />社區牙科支援計劃</span>
-        <span><i className="swatch street" />牙科街症</span>
-        <span><i className="swatch jockey" />賽馬會健腔護齒計劃</span>
+        {shownTypes.map((type) => (
+          <span key={type}><i className={`swatch ${type}`} />{CLINIC_TYPE_LABEL[type]}</span>
+        ))}
       </div>
       <ul className="pin-list">
-        {points.length === 0 ? <li>未有標記。輸入地區、屋苑或地址後會顯示附近診所。</li> : points.map((point) => (
+        {points.length === 0 ? <li>未有標記。</li> : points.map((point) => (
           <li key={point.id}>
-            <strong>{point.kind === "user" ? "地點" : KIND_LABEL[point.kind]} · {point.title}</strong>
+            <strong>
+              {point.kind === "user"
+                ? `地點 · ${point.title}`
+                : `${point.number}. ${CLINIC_TYPE_LABEL[point.kind]} · ${point.title}`}
+            </strong>
             <span>{point.detail}</span>
           </li>
         ))}
