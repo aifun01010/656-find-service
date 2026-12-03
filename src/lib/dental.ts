@@ -348,6 +348,82 @@ export function visibleSelection(selected: readonly string[], visibleIds: readon
   return selected.filter((id) => visibleIds.includes(id)).slice(0, limit)
 }
 
+export function syncCheckedClinicIds(
+  checked: readonly string[],
+  currentIds: readonly string[],
+  knownIds: readonly string[],
+): string[] {
+  const current = new Set(currentIds)
+  const known = new Set(knownIds)
+  const kept = checked.filter((id) => current.has(id))
+  const added = currentIds.filter((id) => !known.has(id))
+  return [...kept, ...added]
+}
+
+// 只有這三個計劃編號在本頁有官方診所名單。長者醫療券（hcv）及綜援牙科治療費用津貼（cssa-dental）沒有名單，不可另造診所標記。
+export function clinicTypesForProgrammeIds(programmeIds: readonly string[]): ClinicType[] {
+  const wanted = new Set(programmeIds)
+  return CLINIC_TYPES.filter((type) => wanted.has(type))
+}
+
+export function clinicTypesFromSelection(selectedIds: readonly string[]): {
+  source: "all" | "derived" | "none"
+  types: ClinicType[]
+} {
+  if (selectedIds.length === 0) return { source: "all", types: [...CLINIC_TYPES] }
+  const types = clinicTypesForProgrammeIds(selectedIds)
+  if (types.length === 0) return { source: "none", types: [] }
+  return { source: "derived", types }
+}
+
+export function mapClinicTypeLine(selectedIds: readonly string[], programmeNames: readonly string[] = []): string {
+  const { source, types } = clinicTypesFromSelection(selectedIds)
+  const typeNames = types.map((type) => CLINIC_TYPE_LABEL[type]).join("、")
+  if (source === "all") return `未剔選比較項目，地圖顯示全部三類診所：${typeNames}。`
+  if (source === "derived") return `按已剔選比較，地圖顯示：${typeNames}。`
+  const names = programmeNames.map((name) => name.trim()).filter(Boolean)
+  if (names.length === 0) return "本頁沒有已剔選計劃的官方診所名單，不會顯示診所標記。"
+  return `本頁沒有${names.map((name) => `「${name}」`).join("、")}的官方診所名單，不會顯示診所標記。`
+}
+
+export function nearbyClinicIntro(selectedIds: readonly string[], programmeNames: readonly string[] = []): string {
+  const { source } = clinicTypesFromSelection(selectedIds)
+  const line = mapClinicTypeLine(selectedIds, programmeNames)
+  if (source === "none") return line
+  if (source === "derived") return `${line}輸入地區、屋苑或地址後，地圖數字由近至遠對應名單，顏色仍代表診所類別。`
+  return "未剔選比較項目時，三類診所都會顯示。社區牙科支援計劃是參與計劃的非政府組織診所。牙科街症只處理緊急止痛或脫牙。賽馬會健腔護齒計劃只有大角咀一間。輸入地區、屋苑或地址後，地圖數字由近至遠對應名單。"
+}
+
+export function dentalPlaceMapNote(input: {
+  hasOrigin: boolean
+  listedCount: number
+  unpinnedCount: number
+  status: string
+  selectedIds: readonly string[]
+  programmeNames: readonly string[]
+}): string {
+  if (input.status.startsWith("正在")) return input.status
+  const { source } = clinicTypesFromSelection(input.selectedIds)
+  const line = mapClinicTypeLine(input.selectedIds, input.programmeNames)
+  if (!input.hasOrigin) {
+    if (source === "none") {
+      const failed = input.status.startsWith("公開地圖未定位") ? "公開地圖未定位到這個地名。" : ""
+      return failed ? `${failed}${line}` : `${line}輸入地區、屋苑或地址後，仍可標示你輸入的地點。`
+    }
+    if (input.status) {
+      return input.listedCount > 0 ? `${input.status}數字對應下面的診所及地圖標記。` : input.status
+    }
+    return "輸入地區、屋苑或地址後，地圖會標示該地點，以及有預先座標的附近診所。數字由近至遠，對應下面的診所；顏色仍代表診所類別。"
+  }
+  if (source === "none") {
+    const place = "橙色「你」是你輸入的地點。"
+    return input.status ? `${input.status}${place}${line}` : `${place}${line}`
+  }
+  const count = `橙色「你」是你輸入的地點，不設名單編號。數字由近至遠，對應下面的診所；顏色仍代表診所類別。現時顯示最近的 ${input.listedCount} 間。`
+  const extra = input.unpinnedCount > 0 ? `另有 ${input.unpinnedCount} 間未有地圖座標。` : ""
+  return input.status ? `${input.status}${count}${extra}` : `${count}${extra}`
+}
+
 export function distanceKm(from: { lat: number, lng: number }, to: { lat: number, lng: number }): number {
   const earth = 6371
   const lat1 = from.lat * Math.PI / 180
@@ -380,6 +456,34 @@ export function nearestClinics(
     .slice(0, limit)
 }
 
+export type NumberedClinic = LocatedClinic & { number: number }
+
+export function numberClinics(rows: readonly LocatedClinic[]): NumberedClinic[] {
+  return rows.map((row, index) => ({ ...row, number: index + 1 }))
+}
+
+export function clinicPinLabel(point: { kind: "user" | ClinicType, number?: number }): string {
+  if (point.kind === "user") return "你"
+  return String(point.number)
+}
+
+export function spreadCloseCoordinates<T extends { lat: number, lng: number }>(points: readonly T[]): T[] {
+  const placed: T[] = []
+  for (const point of points) {
+    let lat = point.lat
+    let lng = point.lng
+    let step = 0
+    while (placed.some((other) => Math.abs(other.lat - lat) < 0.00018 && Math.abs(other.lng - lng) < 0.00018)) {
+      step += 1
+      const angle = step * 1.2
+      lat = point.lat + Math.cos(angle) * 0.00028 * step
+      lng = point.lng + Math.sin(angle) * 0.00028 * step
+    }
+    placed.push({ ...point, lat, lng })
+  }
+  return placed
+}
+
 export function clinicsMatchingText(query: string, clinics: readonly DentalClinic[] = dentalClinics): DentalClinic[] {
   const key = normalizePlace(query.trim())
   if (key.length < 2) return []
@@ -409,10 +513,17 @@ export function suggestDentalPlaces(rawQuery: string, clinics: readonly DentalCl
   return [...districts, ...clinicHits].slice(0, 6)
 }
 
-function clinicLines(rows: readonly LocatedClinic[]): string {
+export type WhatsAppClinicOption = LocatedClinic & { number: number | null }
+
+function clinicLines(rows: readonly (LocatedClinic & { number?: number | null })[]): string {
+  const usesListNumbers = rows.some((row) => row.number != null)
   return rows.map((row, index) => {
+    const number = row.number != null ? row.number : usesListNumbers ? null : index + 1
+    const head = number == null
+      ? `${CLINIC_TYPE_LABEL[row.clinic.type]}｜${row.clinic.name}`
+      : `${number}. ${CLINIC_TYPE_LABEL[row.clinic.type]}｜${row.clinic.name}`
     const lines = [
-      `${index + 1}. ${CLINIC_TYPE_LABEL[row.clinic.type]}｜${row.clinic.name}`,
+      head,
       `地址：${row.clinic.address}`,
       `電話：${row.clinic.phone || "名單未有電話"}`,
     ]
@@ -422,12 +533,39 @@ function clinicLines(rows: readonly LocatedClinic[]): string {
   }).join("\n\n")
 }
 
+export function whatsAppClinicOptions(input: {
+  programmeIds: readonly string[]
+  listed: readonly NumberedClinic[]
+  origin: { lat: number, lng: number } | null
+  clinics?: readonly DentalClinic[]
+}): WhatsAppClinicOption[] {
+  const clinics = input.clinics ?? dentalClinics
+  const mappable = new Set(clinicTypesForProgrammeIds(input.programmeIds))
+  const limitToTicked = input.programmeIds.length > 0
+  const rows: WhatsAppClinicOption[] = []
+  const seen = new Set<string>()
+  for (const row of input.listed) {
+    if (limitToTicked && !mappable.has(row.clinic.type)) continue
+    if (seen.has(row.clinic.id)) continue
+    seen.add(row.clinic.id)
+    rows.push({ clinic: row.clinic, km: row.km, number: row.number })
+  }
+  if (!mappable.has("jockey")) return rows
+  const clinic = clinics.find((item) => item.type === "jockey")
+  if (!clinic || seen.has(clinic.id)) return rows
+  const km = input.origin && clinic.lat != null && clinic.lng != null
+    ? distanceKm(input.origin, { lat: clinic.lat, lng: clinic.lng })
+    : null
+  rows.push({ clinic, km, number: null })
+  return rows
+}
+
 export function clinicsForCopy(
   programmes: readonly DentalProgramme[],
   origin: { lat: number, lng: number } | null,
   clinics: readonly DentalClinic[] = dentalClinics,
 ): LocatedClinic[] {
-  const ids = new Set(programmes.map((item) => item.id))
+  const types = new Set(clinicTypesForProgrammeIds(programmes.map((item) => item.id)))
   const picked: LocatedClinic[] = []
   const seen = new Set<string>()
   function add(rows: readonly LocatedClinic[]) {
@@ -437,9 +575,9 @@ export function clinicsForCopy(
       picked.push(row)
     }
   }
-  if (origin && ids.has("cdsp")) add(nearestClinics(origin, clinics, { limit: 3, types: ["cdsp"] }))
-  if (origin && ids.has("street")) add(nearestClinics(origin, clinics, { limit: 3, types: ["street"] }))
-  if (ids.has("jockey")) {
+  if (origin && types.has("cdsp")) add(nearestClinics(origin, clinics, { limit: 3, types: ["cdsp"] }))
+  if (origin && types.has("street")) add(nearestClinics(origin, clinics, { limit: 3, types: ["street"] }))
+  if (types.has("jockey")) {
     const clinic = clinics.find((item) => item.type === "jockey")
     if (clinic) {
       add([{
@@ -473,6 +611,7 @@ export function buildWhatsApp(input: {
   includeAddresses: boolean
   origin: { lat: number, lng: number } | null
   clinics?: readonly DentalClinic[]
+  copyClinics?: readonly (LocatedClinic & { number?: number | null })[]
 }): string {
   const { needs, programmes, includeAddresses, origin } = input
   if (programmes.length === 0) return ""
@@ -483,9 +622,9 @@ export function buildWhatsApp(input: {
     programmes.map((item, index) => programmeBlock(item, index)).join("\n\n"),
   ]
   if (includeAddresses) {
-    const rows = clinicsForCopy(programmes, origin, clinics)
+    const rows = input.copyClinics ?? clinicsForCopy(programmes, origin, clinics)
     if (rows.length === 0) {
-      parts.push("已選擇附上診所地址，但這次沒有可附的診所。請改看官方名單。")
+      if (input.copyClinics == null) parts.push("已選擇附上診所地址，但這次沒有可附的診所。請改看官方名單。")
     } else {
       parts.push(`診所地址（只供再核對，不是預約）：\n${clinicLines(rows)}`)
     }
