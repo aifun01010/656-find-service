@@ -12,13 +12,15 @@ function redirectRules(source: string): { from: string; to: string; status: stri
     })
 }
 
-describe("Pages redirects for the tools page", () => {
+describe("Pages redirects for extra pages", () => {
   const rules = redirectRules(redirects)
 
-  it("serves both /tools and /tools/ from the SPA shell", () => {
+  it("serves /tools and /dental, with and without a trailing slash, from the SPA shell", () => {
     expect(rules).toEqual([
       { from: "/tools", to: "/", status: "200" },
       { from: "/tools/", to: "/", status: "200" },
+      { from: "/dental", to: "/", status: "200" },
+      { from: "/dental/", to: "/", status: "200" },
     ])
   })
 

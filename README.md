@@ -89,6 +89,12 @@ python3 scripts/build_directory.py --geocode
 
 兩份檢查有變動時都只通知負責人，不會自動重建名冊，也不會自動更改 Live。`scripts/check_mobility_sources.py` 有變動時，提示考慮更新 `src/data/mobility.json`，不會自己改那份目錄。算有變動的情況：官方網址有增刪、收費或清單 PDF 換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭的 HTML，也不算有變動。
 
+## 搵牙科服務
+
+路徑是 `/dental`。這一頁的資料在 `src/data/dental.json` 和 `src/data/dental-clinics.json`，與 `directory.json`、`mobility.json` 分開，也不併入安老服務的查找或地圖。
+
+收費、資格、配額及共付額只寫官方或主辦機構頁面有載的內容，並在資料裡記下核對日期。地圖上的診所分三類：衞生署社區牙科支援計劃服務點、衞生署牙科街症診所，以及九龍樂善堂在大角咀開辦的賽馬會健腔護齒計劃（只有一間，不是全港網絡）。座標預先用 Nominatim 查核，失敗才用 Photon。
+
 ## 限制
 
 - 資料會過時。電話、地址和服務範圍以社署最新文件為準。公開頁「資料來源」顯示的是名冊最後重建的時間（香港時間），不是上次巡查時間，也不是 Live 發佈時間。名冊要重建並更新 Live 之後，網站上的內容才會改變。

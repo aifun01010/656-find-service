@@ -1,0 +1,217 @@
+{
+  "verifiedOn": "2026-12-03",
+  "collectedOn": "2026-12-03",
+  "disclaimer": "本頁整理自官方或主辦機構公開資料，只供參考。它不是申請渠道，也不保證尚餘名額或最終收費。請向有關機構核對最新資格、配額及費用。",
+  "about": "計劃收費、資格及配額只採用官方或主辦機構頁面，並記下核對日期。診所名單是靜態資料，瀏覽器不會即時讀取官方網頁。",
+  "coverageNote": "社區牙科支援計劃服務點來自該計劃診所名單網頁所載的公開資料檔，核對日為2026年12月3日，共82個服務點。瀏覽器不會即時讀取該網頁。牙科街症11間診所的地址，轉錄自衞生署診所一覽；服務安排頁在2026年7月30日寫明有11間，並連到同一份地址頁，該地址頁自身標明的更新日期是2025年5月1日。賽馬會健腔護齒計劃只有大角咀一間診所，由九龍樂善堂開辦，不是全港網絡。座標以 OpenStreetMap Nominatim 預先查核，查不到才用 Photon，大約每秒查詢一次。今次收錄的診所都有預先座標。若個別診所未能定位，仍會列出地址，但不會在地圖上顯示。",
+  "districts": [
+    {
+      "id": "cw",
+      "label": "中西區",
+      "lat": 22.274836,
+      "lng": 114.148737
+    },
+    {
+      "id": "e",
+      "label": "東區",
+      "lat": 22.273078,
+      "lng": 114.233594
+    },
+    {
+      "id": "kt",
+      "label": "觀塘",
+      "lat": 22.308649,
+      "lng": 114.227661
+    },
+    {
+      "id": "ssp",
+      "label": "深水埗",
+      "lat": 22.331254,
+      "lng": 114.159301
+    },
+    {
+      "id": "st",
+      "label": "沙田",
+      "lat": 22.391597,
+      "lng": 114.208136
+    },
+    {
+      "id": "wc",
+      "label": "灣仔",
+      "lat": 22.273947,
+      "lng": 114.181749
+    },
+    {
+      "id": "sou",
+      "label": "南區",
+      "lat": 22.219269,
+      "lng": 114.225223
+    },
+    {
+      "id": "is",
+      "label": "離島",
+      "lat": 22.228167,
+      "lng": 113.987617
+    },
+    {
+      "id": "wts",
+      "label": "黃大仙",
+      "lat": 22.344733,
+      "lng": 114.20201
+    },
+    {
+      "id": "sk",
+      "label": "西貢",
+      "lat": 22.30701,
+      "lng": 114.37133
+    },
+    {
+      "id": "ytm",
+      "label": "油尖旺",
+      "lat": 22.307317,
+      "lng": 114.165481
+    },
+    {
+      "id": "kc",
+      "label": "九龍城",
+      "lat": 22.321654,
+      "lng": 114.1887
+    },
+    {
+      "id": "tp",
+      "label": "大埔",
+      "lat": 22.480971,
+      "lng": 114.304086
+    },
+    {
+      "id": "n",
+      "label": "北區",
+      "lat": 22.516949,
+      "lng": 114.213593
+    },
+    {
+      "id": "yl",
+      "label": "元朗",
+      "lat": 22.456686,
+      "lng": 114.02074
+    },
+    {
+      "id": "tw",
+      "label": "荃灣",
+      "lat": 22.364981,
+      "lng": 114.077663
+    },
+    {
+      "id": "kwt",
+      "label": "葵青",
+      "lat": 22.341005,
+      "lng": 114.104265
+    },
+    {
+      "id": "tm",
+      "label": "屯門",
+      "lat": 22.378833,
+      "lng": 113.952834
+    }
+  ],
+  "links": {
+    "cdspHome": "https://www.communitydental.gov.hk/tc/cdsp/",
+    "cdspIntro": "https://www.communitydental.gov.hk/tc/cdsp/introduction_of_cdsp.html",
+    "cdspEnrol": "https://www.communitydental.gov.hk/tc/cdsp/public/how_to_enrol.html",
+    "cdspFaq": "https://www.communitydental.gov.hk/tc/cdsp/public/faq.html",
+    "cdspClinics": "https://www.communitydental.gov.hk/tc/cdsp/service_provider_search.html",
+    "hcvAmount": "https://www.hcv.gov.hk/tc/hcvs/service_area.html",
+    "hcvReward": "https://www.hcv.gov.hk/tc/use_of_vouchers/pilot_reward_scheme.html",
+    "hcvLimits": "https://www.hcv.gov.hk/tc/hcvs/about_restrictions.html",
+    "hcvProviders": "https://www.hcv.gov.hk/tc/hcvs/target_group.html",
+    "cssaPage": "https://www.swd.gov.hk/tc/pubsvc/socsecu/comprehens/cssa/",
+    "cssaPdf": "https://www.swd.gov.hk/storage/asset/section/246/tc/CSSAG102026(Chi).pdf",
+    "streetPublic": "https://www.dh.gov.hk/tc_chi/main/main_ds/main_ds_public.html",
+    "streetClinics": "https://www.dh.gov.hk/tc_chi/tele/tele_chc/tele_chc_dcgps.html",
+    "streetBooking": "https://www.dentalgp.gov.hk/booking/?lang=zh_HK&source=dh",
+    "jockeyPage": "https://www.loksintong.org/jockey-club-dental-care-programme?_lang=zh-TW",
+    "jockeyNotes": "https://www.loksintong.org/content/files/MED/FORM/JCDCP%20%E5%8F%83%E5%8A%A0%E8%80%85%E9%A0%88%E7%9F%A5%E5%8F%8A%E6%94%B6%E9%9B%86%E5%80%8B%E4%BA%BA%E8%B3%87%E6%96%99%E8%81%B2%E6%98%8E_01092026.pdf"
+  },
+  "sources": [
+    {
+      "id": "cdsp-home",
+      "title": "衞生署：社區牙科支援計劃",
+      "href": "https://www.communitydental.gov.hk/tc/cdsp/"
+    },
+    {
+      "id": "cdsp-intro",
+      "title": "社區牙科支援計劃簡介（收費表）",
+      "href": "https://www.communitydental.gov.hk/tc/cdsp/introduction_of_cdsp.html"
+    },
+    {
+      "id": "cdsp-enrol",
+      "title": "社區牙科支援計劃參加方法",
+      "href": "https://www.communitydental.gov.hk/tc/cdsp/public/how_to_enrol.html"
+    },
+    {
+      "id": "cdsp-faq",
+      "title": "社區牙科支援計劃常見問題",
+      "href": "https://www.communitydental.gov.hk/tc/cdsp/public/faq.html"
+    },
+    {
+      "id": "cdsp-clinics",
+      "title": "社區牙科支援計劃：非政府組織牙科診所名單",
+      "href": "https://www.communitydental.gov.hk/tc/cdsp/service_provider_search.html"
+    },
+    {
+      "id": "hcv-amount",
+      "title": "長者醫療券：合資格長者及每年金額",
+      "href": "https://www.hcv.gov.hk/tc/hcvs/service_area.html"
+    },
+    {
+      "id": "hcv-reward",
+      "title": "長者醫療券獎賞先導計劃",
+      "href": "https://www.hcv.gov.hk/tc/use_of_vouchers/pilot_reward_scheme.html"
+    },
+    {
+      "id": "hcv-limits",
+      "title": "長者醫療券使用規限",
+      "href": "https://www.hcv.gov.hk/tc/hcvs/about_restrictions.html"
+    },
+    {
+      "id": "hcv-providers",
+      "title": "長者醫療券：醫療服務提供者類別",
+      "href": "https://www.hcv.gov.hk/tc/hcvs/target_group.html"
+    },
+    {
+      "id": "cssa-page",
+      "title": "社會福利署：綜合社會保障援助",
+      "href": "https://www.swd.gov.hk/tc/pubsvc/socsecu/comprehens/cssa/"
+    },
+    {
+      "id": "cssa-pdf",
+      "title": "綜合社會保障援助指引（2026年10月網上版）",
+      "href": "https://www.swd.gov.hk/storage/asset/section/246/tc/CSSAG102026(Chi).pdf"
+    },
+    {
+      "id": "street-public",
+      "title": "衞生署：牙科街症服務最新安排",
+      "href": "https://www.dh.gov.hk/tc_chi/main/main_ds/main_ds_public.html"
+    },
+    {
+      "id": "street-clinics",
+      "title": "衞生署：牙科街症服務診所一覽",
+      "href": "https://www.dh.gov.hk/tc_chi/tele/tele_chc/tele_chc_dcgps.html"
+    },
+    {
+      "id": "street-booking",
+      "title": "牙科街症網上登記",
+      "href": "https://www.dentalgp.gov.hk/booking/?lang=zh_HK&source=dh"
+    },
+    {
+      "id": "jockey-page",
+      "title": "九龍樂善堂：賽馬會健腔護齒計劃",
+      "href": "https://www.loksintong.org/jockey-club-dental-care-programme?_lang=zh-TW"
+    },
+    {
+      "id": "jockey-notes",
+      "title": "賽馬會健腔護齒計劃參加者須知（2026年9月修訂）",
+      "href": "https://www.loksintong.org/content/files/MED/FORM/JCDCP%20%E5%8F%83%E5%8A%A0%E8%80%85%E9%A0%88%E7%9F%A5%E5%8F%8A%E6%94%B6%E9%9B%86%E5%80%8B%E4%BA%BA%E8%B3%87%E6%96%99%E8%81%B2%E6%98%8E_01092026.pdf"
+    }
+  ]
+}

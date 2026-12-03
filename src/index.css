@@ -216,11 +216,18 @@ legend { padding: 0; font-weight: 700; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 .pin-dot.user { background: #c2410c; }
-.pin-dot.unit { background: #1f6f64; }
-.legend { display: flex; gap: 16px; margin-top: 8px; color: var(--muted); font-size: 0.92rem; }
+.pin-dot.unit, .pin-dot.cdsp { background: #1f6f64; }
+.pin-dot.street { background: #1d4e89; }
+.pin-dot.jockey { background: #7a3e6d; }
+.legend { display: flex; gap: 16px; margin-top: 8px; color: var(--muted); font-size: 0.92rem; flex-wrap: wrap; }
 .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 999px; margin-right: 6px; }
 .swatch.user { background: #c2410c; }
-.swatch.unit { background: #1f6f64; }
+.swatch.unit, .swatch.cdsp { background: #1f6f64; }
+.swatch.street { background: #1d4e89; }
+.swatch.jockey { background: #7a3e6d; }
+.card.type-cdsp { border-left-color: #1f6f64; }
+.card.type-street { border-left-color: #1d4e89; }
+.card.type-jockey { border-left-color: #7a3e6d; }
 .pin-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .pin-list li { display: grid; }
 .pin-list span { color: var(--muted); font-size: 0.92rem; }
@@ -257,6 +264,21 @@ legend { padding: 0; font-weight: 700; }
     #3d2a22;
 }
 .mast-tools .site-nav a[aria-current="page"] { color: #3d2a22; }
+
+.mast-dental {
+  background:
+    radial-gradient(circle at top left, rgba(29, 78, 137, 0.45), transparent 34%),
+    #1c3144;
+}
+.mast-dental .site-nav a[aria-current="page"] { color: #1c3144; }
+.page-dental .suggestions { position: static; margin-top: 8px; max-height: 240px; overflow: auto; }
+.dental-table .compare { width: 1700px; min-width: 1700px; }
+.dental-table .scroll-spacer { width: 220px; min-width: 220px; padding: 0; border: 0; background: transparent; }
+.dental-table .compare th:nth-child(1), .dental-table .compare td:nth-child(1) { width: 220px; }
+.dental-table .compare th:nth-child(2), .dental-table .compare td:nth-child(2) { width: 280px; }
+.dental-table .compare th:nth-child(3), .dental-table .compare td:nth-child(3) { width: 320px; }
+.dental-table .compare th:nth-child(4), .dental-table .compare td:nth-child(4) { width: 340px; }
+.dental-table .compare th:nth-child(5), .dental-table .compare td:nth-child(5) { width: 320px; }
 
 .tool-finder { display: grid; gap: 14px; }
 .tool-head, .wa-toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
@@ -363,4 +385,16 @@ legend { padding: 0; font-weight: 700; }
 @media (max-width: 640px) {
   .card dl div { grid-template-columns: 1fr; gap: 2px; }
   .examples-label { width: 100%; margin: 6px 0 0; }
+}
+
+@media (max-width: 700px) {
+  .dental-table .compare { width: 1480px; min-width: 1480px; }
+  .dental-table .compare th:first-child,
+  .dental-table .compare td:first-child {
+    position: static;
+    left: auto;
+    z-index: auto;
+    box-shadow: none;
+  }
+  .dental-table .scroll-spacer { display: none; }
 }

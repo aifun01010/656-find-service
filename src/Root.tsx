@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import App from "./App.tsx"
+import DentalPage from "./components/DentalPage.tsx"
 import MobilityPage from "./components/MobilityPage.tsx"
 
 function normalizePath(path: string): string {
@@ -26,5 +27,7 @@ function useRoute() {
 
 export default function Root() {
   const { path, go } = useRoute()
-  return path === "/tools" ? <MobilityPage onNavigate={go} /> : <App onNavigate={go} />
+  if (path === "/tools") return <MobilityPage onNavigate={go} />
+  if (path === "/dental") return <DentalPage onNavigate={go} />
+  return <App onNavigate={go} />
 }
