@@ -290,6 +290,22 @@ legend { padding: 0; font-weight: 700; }
     #1c3144;
 }
 .mast-dental .site-nav a[aria-current="page"] { color: #1c3144; }
+
+.mast-voucher {
+  background:
+    radial-gradient(circle at top right, rgba(47, 111, 100, 0.55), transparent 32%),
+    #24352b;
+}
+.mast-voucher .site-nav a[aria-current="page"] { color: #24352b; }
+.voucher-table .compare { width: 1280px; min-width: 1280px; }
+.voucher-table .compare th:nth-child(1), .voucher-table .compare td:nth-child(1) { width: 280px; }
+.voucher-table .compare th:nth-child(2), .voucher-table .compare td:nth-child(2) { width: 220px; }
+.voucher-table .compare th:nth-child(3), .voucher-table .compare td:nth-child(3) { width: 150px; }
+.voucher-table .compare th:nth-child(4), .voucher-table .compare td:nth-child(4) { width: 170px; }
+.voucher-table .compare th:nth-child(5), .voucher-table .compare td:nth-child(5) { width: 460px; }
+.quota-blank { color: var(--muted); }
+.svc-list { margin: 0; padding-left: 1.1rem; }
+.svc-list li { margin: 0 0 4px; }
 .page-dental .suggestions { position: static; margin-top: 8px; max-height: 240px; overflow: auto; }
 .dental-table .compare { width: 1700px; min-width: 1700px; }
 .dental-table .scroll-spacer { width: 220px; min-width: 220px; padding: 0; border: 0; background: transparent; }
