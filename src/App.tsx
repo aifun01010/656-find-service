@@ -166,7 +166,7 @@ export default function App({ onNavigate }: { onNavigate: (to: string) => void }
           <h1>搵服務</h1>
           <p className="lede">輸入屋苑、樓宇、醫院或院舍，查找資助安老服務該聯絡的單位。</p>
           <SiteNav current="service" onNavigate={onNavigate} />
-          <p className="section-note">搵輔助工具是搵資源的另一頁，用來比較輪椅、助行架、沐浴椅、移位機同復康床點借。</p>
+          <p className="section-note">搵輔助工具是搵資源的另一頁，用來比較輪椅、助行架、沐浴椅、移位機同復康床點借。搵社區券服務則按地區列出社區券認可服務單位的服務名額。</p>
         </div>
       </header>
 

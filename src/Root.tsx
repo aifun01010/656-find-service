@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import App from "./App.tsx"
 import DentalPage from "./components/DentalPage.tsx"
 import MobilityPage from "./components/MobilityPage.tsx"
+
+const VoucherPage = lazy(() => import("./components/VoucherPage.tsx"))
 
 function normalizePath(path: string): string {
   const clean = path.split("?")[0]?.split("#")[0] || "/"
@@ -29,5 +31,12 @@ export default function Root() {
   const { path, go } = useRoute()
   if (path === "/tools") return <MobilityPage onNavigate={go} />
   if (path === "/dental") return <DentalPage onNavigate={go} />
+  if (path === "/voucher") {
+    return (
+      <Suspense fallback={<p className="wrap" role="status">正在載入搵社區券服務…</p>}>
+        <VoucherPage onNavigate={go} />
+      </Suspense>
+    )
+  }
   return <App onNavigate={go} />
 }
