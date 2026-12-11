@@ -1,0 +1,176 @@
+{
+  "about": "搵社區券服務的社署 hub 同區份認可服務單位名單 PDF 標頭基準。網址來自 src/data/voucher.json 的 sourcePage 同 districts[].pdfUrl，不收錄單位內頁。",
+  "hub": {
+    "id": "hub",
+    "label": "「長者社區照顧服務券計劃」認可服務單位名單",
+    "url": "https://www.swd.gov.hk/tc/pubsvc/elderly/elderly_info/susa/su_psccsv/index.html",
+    "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+    "etag": null,
+    "contentLength": 9974,
+    "note": null
+  },
+  "districts": [
+    {
+      "id": "eastern",
+      "label": "東區",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Eastern_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1056547,
+      "note": null
+    },
+    {
+      "id": "wanchai",
+      "label": "灣仔",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Wan%20Chai_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1194351,
+      "note": null
+    },
+    {
+      "id": "central-western",
+      "label": "中西區",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Central%20%26%20Western_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1079091,
+      "note": null
+    },
+    {
+      "id": "southern",
+      "label": "南區",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Southern_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1165428,
+      "note": null
+    },
+    {
+      "id": "islands",
+      "label": "離島",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Islands_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 698715,
+      "note": null
+    },
+    {
+      "id": "kwun-tong",
+      "label": "觀塘",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Kwun%20Tong_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1332576,
+      "note": null
+    },
+    {
+      "id": "wong-tai-sin",
+      "label": "黃大仙",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Wong%20Tai%20Sin_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1254445,
+      "note": null
+    },
+    {
+      "id": "sai-kung",
+      "label": "西貢",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Sai%20Kung_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1162015,
+      "note": null
+    },
+    {
+      "id": "sham-shui-po",
+      "label": "深水埗",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Sham%20Shui%20Po_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1133913,
+      "note": null
+    },
+    {
+      "id": "kowloon-city",
+      "label": "九龍城",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Kowloon%20City_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1289639,
+      "note": null
+    },
+    {
+      "id": "yau-tsim-mong",
+      "label": "油尖旺",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Yau%20Tsim%20Mong_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1254379,
+      "note": null
+    },
+    {
+      "id": "sha-tin",
+      "label": "沙田",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Sha%20Tin_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1299199,
+      "note": null
+    },
+    {
+      "id": "tai-po",
+      "label": "大埔",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Tai%20Po_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1031527,
+      "note": null
+    },
+    {
+      "id": "north",
+      "label": "北區",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_North_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1212490,
+      "note": null
+    },
+    {
+      "id": "kwai-tsing",
+      "label": "葵青",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Kwai%20Tsing_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1418438,
+      "note": null
+    },
+    {
+      "id": "tsuen-wan",
+      "label": "荃灣",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Tsuen%20Wan_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1335913,
+      "note": null
+    },
+    {
+      "id": "tuen-mun",
+      "label": "屯門",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Tuen%20Mun_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1248635,
+      "note": null
+    },
+    {
+      "id": "yuen-long",
+      "label": "元朗",
+      "url": "https://www.swd.gov.hk/storage/asset/section/736/tc/10.12.2026/Information%20of%20Service%20Unit%20(Chi)_Yuen%20Long_12_2026.pdf",
+      "lastModified": "Thu, 10 Dec 2026 08:14:36 GMT",
+      "etag": null,
+      "contentLength": 1186817,
+      "note": null
+    }
+  ]
+}

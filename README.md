@@ -85,11 +85,13 @@ python3 scripts/check_sources.py --write-manifest
 python3 scripts/build_directory.py --geocode
 ```
 
-現時每個平日黃昏約 21:00（香港時間）的輕量巡查，會跑社署名冊的 `scripts/check_sources.py`，以及官方搵輔助工具來源的 `scripts/check_mobility_sources.py`，在這個儲存庫以外運行。週末不包括。社署那一項的做法與上面相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
+現時每個平日黃昏約 21:00（香港時間）的輕量巡查，會跑社署名冊的 `scripts/check_sources.py`，官方搵輔助工具來源的 `scripts/check_mobility_sources.py`，以及搵社區券服務的 `scripts/check_voucher_sources.py`，在這個儲存庫以外運行。週末不包括。社署那一項的做法與上面相同，包括對檔案發 HTTP HEAD，用 `Last-Modified`、`ETag` 和 `Content-Length` 偵測同一個網址後面的檔案有冇被換走。負責人如有需要，可自行再排檢查。這個儲存庫沒有代為建立雲端排程。
 
 `scripts/check_mobility_sources.py` 只核對 `src/data/mobility.json` 的 `sources[]`，基準寫在 `scripts/mobility-source-manifest.json`，不會改寫 `scripts/source-manifest.json`。讀標頭的做法與社署巡查相同：HTTP HEAD，失敗才改為只讀標頭的 GET，User-Agent 是 `find-service/0.1`。uLifestyle 參考攻略不在這份清單。
 
-兩份檢查有變動時都只通知負責人，不會自動重建名冊，也不會自動更改 Live。`scripts/check_mobility_sources.py` 有變動時，提示考慮更新 `src/data/mobility.json`，不會自己改那份目錄。算有變動的情況：官方網址有增刪、收費或清單 PDF 換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭的 HTML，也不算有變動。
+三份檢查有變動時都只通知負責人，不會自動重建名冊，也不會自動更改 Live。`scripts/check_mobility_sources.py` 有變動時，提示考慮更新 `src/data/mobility.json`，不會自己改那份目錄。算有變動的情況：官方網址有增刪、收費或清單 PDF 換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭的 HTML，也不算有變動。
+
+`scripts/check_voucher_sources.py` 是另一份獨立檢查，基準在 `scripts/voucher-source-manifest.json`，只核對搵社區券服務的社署 hub 同 18 區 PDF。它同社署名冊、搵輔助工具這兩份檢查分開，也不會改寫那兩份基準清單。同一個平日黃昏約 21:00 的輕量巡查，現時也會跑這份腳本，仍是另一份獨立檢查。有變動時只通知負責人，不會自動更新 `src/data/voucher.json` 或 Live。做法見下面「搵社區券服務」。
 
 ## 搵輔助工具
 
@@ -121,7 +123,14 @@ WhatsApp 文字可以剔選要包含的診所，號碼與地圖及名單相同�
 
 可以剔選最多 3 項並排比較，並複製 WhatsApp 文字。文字以「根據我們了解，以下單位可提供服務而有較多服務名額，可查詢進一步了解／申請：」起首，其後只含已剔選單位的單位名稱、地址和電話。第一版沒有地圖。
 
-這批區份 PDF 不納入平日來源巡查，`scripts/check_sources.py` 和 `scripts/check_mobility_sources.py` 都不會核對它們。
+`scripts/check_voucher_sources.py` 會下載上述社署 hub 頁，核對 18 區 PDF 連結有沒有新增、消失或換成新路徑，並對 hub 與已知 PDF 網址做 HTTP HEAD（HEAD 失敗才改為只讀標頭的 GET），比較 `Last-Modified`、`ETag` 和 `Content-Length`。基準寫在 `scripts/voucher-source-manifest.json`，網址來自 `src/data/voucher.json` 的 `sourcePage` 和 `districts[].pdfUrl`。不會下載 PDF 內容。這份檢查同社署名冊的 `scripts/check_sources.py`、搵輔助工具的 `scripts/check_mobility_sources.py` 分開，不會改寫 `scripts/source-manifest.json` 或 `scripts/mobility-source-manifest.json`。現時已加入每個平日約 21:00 的巡查，仍與另外兩份檢查分開。有變動時只通知負責人，提示考慮更新 `src/data/voucher.json`，不會自動更新資料或 Live。
+
+```bash
+python3 scripts/check_voucher_sources.py
+python3 scripts/check_voucher_sources.py --write-manifest
+```
+
+預設巡查不會寫入。`--write-manifest` 只把目錄裡的 hub、區份 PDF 網址和今次讀到的標頭寫進自己那份基準。算有變動的情況：PDF 連結有增刪或換成新路徑、Content-Length 有變、Last-Modified 相差 60 秒或以上（即使 Content-Length 不變）、原本有可用標頭而今次變成 404 或讀取失敗，或標頭消失。基準已經記下某個網址讀不到，之後仍然讀不到，不算新的變動。Last-Modified 只差少於 60 秒而 Content-Length 不變，以及沒有可比較標頭，也不算有變動。
 
 來源有兩處欄位不一致，頁面照錄數字，沒有改寫：大埔第 51 項西貢區社區中心，20 寫在家居為本欄，中心為本欄留空，同時列有中心為本及家居為本服務項目。屯門第 18 項仁愛堂(友愛)長者社區照顧服務劵日間護理單位，家居為本欄是「3（專為認知障礙症長者）」，家居照顧及家居支援欄留空。
 
@@ -143,4 +152,4 @@ npm install
 npm run dev
 ```
 
-Open <http://127.0.0.1:43123>. The live site is <https://find-service-wod.pages.dev> (`find-service.pages.dev` was already taken). The build still outputs the site root `/`. Find Service helps carers look up a subsidised elderly-service contact. An estate or building is treated as living at home, a hospital as medical social work, and a residential care home as an integrated family service centre. It is **not** an official Social Welfare Department, Hospital Authority, or agency site. Embedded data comes from the public SWD lists for elderly centres, medical social work units, integrated family service centres, and home support teams across Hong Kong. Matches are by place name, not a legal reading of street-number boundaries. Not legal or welfare advice. If a place is not in the bundled directory, the page may ask OpenStreetMap Nominatim for a district and labels those suggestions as outside this site's directory. `python3 scripts/check_sources.py` reports whether the public source links changed and whether a file behind the same URL was replaced, using HTTP Last-Modified, ETag, and Content-Length. The active light check runs each weekday evening (about 21:00 HKT) outside this repo, in that same style, including those HEAD headers for file-swap detection. A change notifies the owner only and never auto-rebuilds the directory or changes Live. The owner schedules further checks as needed. This repository does not define a cloud cron. `python3 -m unittest discover -s scripts -p 'test_*.py'` checks the comparison logic without contacting SWD. The sources section shows when the bundled directory was last rebuilt, in Hong Kong time (`rebuiltAt`), not when Live was published. `scripts/build_directory.py` writes that stamp on a real rebuild. It is not a last-check time and does not use HTTP Last-Modified from the source patrol. The directory on the site changes only after a rebuild and a Live update.
+Open <http://127.0.0.1:43123>. The live site is <https://find-service-wod.pages.dev> (`find-service.pages.dev` was already taken). The build still outputs the site root `/`. Find Service helps carers look up a subsidised elderly-service contact. An estate or building is treated as living at home, a hospital as medical social work, and a residential care home as an integrated family service centre. It is **not** an official Social Welfare Department, Hospital Authority, or agency site. Embedded data comes from the public SWD lists for elderly centres, medical social work units, integrated family service centres, and home support teams across Hong Kong. Matches are by place name, not a legal reading of street-number boundaries. Not legal or welfare advice. If a place is not in the bundled directory, the page may ask OpenStreetMap Nominatim for a district and labels those suggestions as outside this site's directory. `python3 scripts/check_sources.py` reports whether the public source links changed and whether a file behind the same URL was replaced, using HTTP Last-Modified, ETag, and Content-Length. The active light check runs each weekday evening (about 21:00 HKT) outside this repo, in that same style, including those HEAD headers for file-swap detection. A change notifies the owner only and never auto-rebuilds the directory or changes Live. The owner schedules further checks as needed. This repository does not define a cloud cron. `python3 -m unittest discover -s scripts -p 'test_*.py'` checks the comparison logic without contacting SWD. The sources section shows when the bundled directory was last rebuilt, in Hong Kong time (`rebuiltAt`), not when Live was published. `scripts/build_directory.py` writes that stamp on a real rebuild. It is not a last-check time and does not use HTTP Last-Modified from the source patrol. The directory on the site changes only after a rebuild and a Live update. `scripts/check_voucher_sources.py` is a separate check of the community-care voucher hub and its 18 district PDFs against `scripts/voucher-source-manifest.json`. It is now part of that weekday 21:00 run, still as a separate check. A change only notifies the owner and does not update `src/data/voucher.json` or Live.
