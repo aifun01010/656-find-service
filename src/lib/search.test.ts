@@ -227,6 +227,35 @@ describe("搵服務查詢路徑", () => {
     expect(result.hits.some((hit) => hit.unit.type === "hss" && hit.unit.district === "e")).toBe(true)
   })
 
+  it("geocodes 富麗園 from the entered place whether or not 東區 is selected", () => {
+    const open = searchDirectory({ mode: "assessment", living: null, query: "富麗園", district: "" })
+    const eastern = searchDirectory({ mode: "assessment", living: null, query: "富麗園", district: "e" })
+    expect(open.origin).toBeNull()
+    expect(eastern.origin).toBeNull()
+    expect(open.geocodeQuery).toBe("富麗園 香港")
+    expect(eastern.geocodeQuery).toBe("富麗園 香港")
+    expect(open.confidence).toBe("none")
+    expect(open.hits).toHaveLength(0)
+    expect(eastern.confidence).toBe("district")
+    expect(eastern.hits.length).toBeGreaterThan(0)
+    expect(eastern.hits.every((hit) => hit.unit.district === "e")).toBe(true)
+    expect(eastern.hits.some((hit) => hit.unit.type === "decc" || hit.unit.type === "nec")).toBe(true)
+  })
+
+  it("keeps a stored place pin when the district hint changes the unit list", () => {
+    const shaTin = searchDirectory({ mode: "assessment", living: "home", query: "瀝源邨", district: "" })
+    const eastern = searchDirectory({ mode: "assessment", living: "home", query: "瀝源邨", district: "e" })
+    expect(shaTin.origin?.name).toBe("瀝源邨")
+    expect(shaTin.origin?.lat).toBeTruthy()
+    expect(eastern.origin?.lat).toBe(shaTin.origin?.lat)
+    expect(eastern.origin?.lng).toBe(shaTin.origin?.lng)
+    expect(eastern.geocodeQuery).toBe(shaTin.geocodeQuery)
+    expect(shaTin.geocodeQuery).not.toContain("東區")
+    expect(shaTin.hits.every((hit) => hit.unit.district === "st")).toBe(true)
+    expect(eastern.hits.length).toBeGreaterThan(0)
+    expect(eastern.hits.every((hit) => hit.unit.district === "e")).toBe(true)
+  })
+
   it("keeps an empty search useful", () => {
     const result = searchDirectory({ mode: "assessment", living: "home", query: "沒有這個地名xyz", district: "" })
     expect(result.hits).toHaveLength(0)
