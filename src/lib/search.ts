@@ -146,6 +146,17 @@ function directoryLabel(input: SearchInput): string {
   return "長者地區中心及長者鄰舍中心服務範圍"
 }
 
+/**
+ * Map lookup uses the entered place only. The optional district filters which
+ * units are listed and must not be added here: Nominatim treats
+ * 「富麗園 東區 香港」 as a different place from 「富麗園 香港」.
+ * A directory place keeps its own stored district, which does not follow the hint.
+ */
+function placeGeocodeQuery(queryText: string, matched: Place | null): string {
+  if (matched) return `${matched.name} ${districtName(matched.district)}`
+  return [queryText, "香港"].filter(Boolean).join(" ")
+}
+
 function preference(unit: Unit): number {
   if (unit.type === "decc") return 0
   if (unit.type === "nec") return 1
@@ -204,7 +215,7 @@ export function searchDirectory(input: SearchInput): SearchOutput {
     hint: null,
     confidence: "none",
     directoryLabel: label,
-    geocodeQuery: [queryText, forcedDistrict ? districtName(forcedDistrict) : "", "香港"].filter(Boolean).join(" "),
+    geocodeQuery: placeGeocodeQuery(queryText, origin),
     inferredLiving: guessed.living,
     uncertain: guessed.uncertain,
     routeLabel: guessed.routeLabel,
@@ -281,9 +292,7 @@ export function searchDirectory(input: SearchInput): SearchOutput {
 
   const confidence: SearchOutput["confidence"] = hits.length === 0 ? "none" : districtOnly ? "district" : "match"
   const offCatalog = Boolean(input.offCatalog)
-  const geocodeQuery = origin
-    ? `${origin.name} ${districtName(origin.district)}`
-    : [queryText, forcedDistrict ? districtName(forcedDistrict) : "", "香港"].filter(Boolean).join(" ")
+  const geocodeQuery = placeGeocodeQuery(queryText, origin)
 
   return {
     hits,
